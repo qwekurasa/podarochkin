@@ -1,10 +1,10 @@
 const $=s=>document.querySelector(s), names=['Малинка','Зимний олень','Звездопад','Лунная деревня','Изумрудная ночь'],order=[4,0,1,3,2], imgs=[], models=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=87,rand=()=>((seed=seed*16807%2147483647)/2147483647);
-for(let i=0;i<200;i++){
- let x=rand()*100,y=rand()*100,r=i<22?6+rand()*12:rand()*2.2;
+for(let i=0;i<115;i++){
+ let x=rand()*100,y=rand()*100,r=i<12?6+rand()*12:rand()*2.2;
  if(y>59&&x>1&&x<99||x>23&&x<77&&y<37)continue;
  let style='left:'+x+'%;top:'+y+'%;width:'+r+'px;opacity:'+(rand()*.65+.2);
- $('.sky').insertAdjacentHTML('beforeend',i<22?'<svg style="'+style+'" viewBox="-9 -14 18 28"><use href="#spark"/></svg>':'<i style="'+style+';height:'+r+'px"></i>');
+ $('.sky').insertAdjacentHTML('beforeend',i<12?'<svg style="'+style+'" viewBox="-9 -14 18 28"><use href="#spark"/></svg>':'<i style="'+style+';height:'+r+'px"></i>');
 }
 function model(id,large=false){
  const el=document.createElement('canvas'),ctx=el.getContext('2d'),s=2;
@@ -13,7 +13,7 @@ function model(id,large=false){
  if(large){
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);m.x=e.clientX;m.hold=true};
  el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId)){m.a+=(e.clientX-m.x)*.021;m.x=e.clientX;draw(m)}};
- el.onpointerup=el.onpointercancel=()=>m.hold=false;
+ 
  }
  return m
 }
@@ -110,18 +110,30 @@ function active(group,n){
 for(const id of order){
  const im=imgs[id]=new Image(),m=model(id,true),card=document.createElement('article');
  models.push(m);card.className='card';card.append($('#template').content.cloneNode(true));
- const local=sel=>card.querySelector(sel),stage=local('.stage'),rot=local('.rot'),views=local('.views'),sizes=local('.sizes'),files=local('.files');
+ const local=sel=>card.querySelector(sel),stage=local('.stage'),views=local('.views'),sizes=local('.sizes'),files=local('.files');
  local('h2').textContent=names[id];card.setAttribute('aria-label',names[id]);
  m.el.tabIndex=0;m.el.setAttribute('aria-label',names[id]+'. Вращение мышью, пальцем или стрелками влево и вправо');
- m.el.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();m.a+=e.key==='ArrowRight'?.2:-.2;m.hold=true;draw(m)}};
- m.el.onpointerdown=e=>{m.el.setPointerCapture(e.pointerId);m.x=e.clientX;m.hold=true;m.drag=true};
- m.el.onpointerup=m.el.onpointercancel=()=>{m.drag=false;m.hold=true};
- rot.onclick=()=>{m.hold=!m.hold;update()};
- function update(){rot.textContent=m.hold?'↻  Вращать':'Ⅱ  Пауза';rot.setAttribute('aria-label',m.hold?'Включить вращение':'Остановить вращение')}
- m.hold=reduced;update();for(let key of ['pointerdown','keydown'])m.el.addEventListener(key,update);
+ const toggle=local('.choose'),options=local('.options');
+ options.id='formats-'+id;toggle.setAttribute('aria-controls',options.id);
+ const resume=()=>{m.hold=reduced;m.until=performance.now()+2400};
+ m.hold=reduced;
+ m.el.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();m.a+=e.key==='ArrowRight'?.2:-.2;resume();draw(m)}};
+ m.el.onlostpointercapture=resume;
+ function expand(open){
+  options.hidden=!open;toggle.setAttribute('aria-expanded',open);
+  toggle.querySelector('span').textContent=open?'Свернуть':'Скачать';
+  if(!open&&m.view)view(0)
+ }
+ toggle.onclick=()=>{
+  const opening=options.hidden;
+  if(opening)document.querySelectorAll('.choose[aria-expanded=true]').forEach(other=>other.click());
+  expand(opening);
+  if(opening)card.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'})
+ };
+ card.onkeydown=e=>{if(e.key==='Escape'&&!options.hidden){expand(false);toggle.focus()}};
  im.onload=()=>{draw(m);if(m.view===1)view(1)};im.src='art/'+id+'.webp';
  function view(n){
-  m.view=n;active(views,n);stage.replaceChildren();stage.className='stage';rot.hidden=!!n;
+  m.view=n;active(views,n);stage.replaceChildren();stage.className='stage';
   if(!n){stage.append(m.el);draw(m);return}
   let img=new Image();img.src=im.src;img.alt=names[id]+' — развёртка';
   if(n===1&&im.naturalWidth){
@@ -152,7 +164,7 @@ function tick(t){
  let dt=Math.min(65,t-last);last=t;
  if(t<2300)return;
  for(let m of models){
-  if(m.view||m.hold)continue;
+  if(m.view||m.hold||t<m.until)continue;
   const r=m.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;
   m.a+=dt*.00019;draw(m)
  }}
