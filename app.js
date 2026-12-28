@@ -30,7 +30,7 @@ function paintNight(){
   c.restore()
  }
  const origin=bg.getBoundingClientRect().top;
- const blocked=Array.from(document.querySelectorAll('header,.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
+ const blocked=Array.from(document.querySelectorAll('.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
  const spots=[];
  const positions=[];
  if(w>860)positions.push([w*.79,84,38]);
