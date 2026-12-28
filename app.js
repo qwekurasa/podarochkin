@@ -1,11 +1,53 @@
 const $=s=>document.querySelector(s), names=['Малинка','Зимний олень','Звездопад','Лунная деревня','Изумрудная ночь'],order=[4,0,1,3,2], imgs=[], models=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seed=87,rand=()=>((seed=seed*16807%2147483647)/2147483647);
-for(let i=0;i<115;i++){
- let x=rand()*100,y=rand()*100,r=i<12?6+rand()*12:rand()*2.2;
- if(y>59&&x>1&&x<99||x>23&&x<77&&y<37)continue;
- let style='left:'+x+'%;top:'+y+'%;width:'+r+'px;opacity:'+(rand()*.65+.2);
- $('.sky').insertAdjacentHTML('beforeend',i<12?'<svg style="'+style+'" viewBox="-9 -14 18 28"><use href="#spark"/></svg>':'<i style="'+style+';height:'+r+'px"></i>');
+function paintNight(){
+ const bg=$('#night'),w=document.documentElement.clientWidth,h=$('main').offsetHeight;
+ let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const d=Math.min(1.5,devicePixelRatio),c=bg.getContext('2d');
+ bg.style.height=h+'px';bg.width=w*d;bg.height=h*d;c.scale(d,d);
+ const tile=document.createElement('canvas');tile.width=tile.height=360;
+ const a=tile.getContext('2d'),im=a.createImageData(360,360);
+ const thread=()=>Array.from({length:360},(_,i)=>(i%4===0?8:i%4===1?-6:0)+rand()*8-4);
+ const warp=thread(),weft=thread();
+ for(let y=0;y<360;y++)for(let x=0;x<360;x++){
+  let k=(y*360+x)*4,v=(warp[x]+weft[y])*(.45+rand()*.65)+rand()*10-5+(rand()>.996?rand()*60:0);
+  im.data[k]=10+v*.85;im.data[k+1]=30+v;im.data[k+2]=58+v*1.25;im.data[k+3]=255
+ }
+ a.putImageData(im,0,0);c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,w,h);
+ let wash=c.createRadialGradient(w*.52,h*.39,0,w*.5,h*.45,Math.max(w,h)*.69);
+ wash.addColorStop(0,'#1c508329');wash.addColorStop(1,'#00081b74');c.fillStyle=wash;c.fillRect(0,0,w,h);
+ function star(x,y,r){
+  c.save();c.translate(x,y);c.rotate((rand()-.5)*.11);
+  const n=r>17?24:12;
+  let halo=c.createRadialGradient(0,0,0,0,0,r*.8);halo.addColorStop(0,'#ffe89870');halo.addColorStop(1,'#ffc15600');
+  c.fillStyle=halo;c.fillRect(-r,-r,2*r,2*r);
+  for(let i=0;i<n;i++){
+   let l=r*(i%(n/4)===0?(i%(n/2)===0?1:1.35):.24+rand()*.6);
+   c.save();c.rotate(i*2*Math.PI/n+(rand()-.5)*.095);
+   c.beginPath();c.moveTo(-r*.056,0);c.lineTo(l,.1);c.lineTo(0,r*.055);c.fillStyle=i%3?'#ffe9a8':'#fff6d8';c.fill();
+   c.fillStyle='#ffdf86a6';for(let j=0;j<l*1.3;j++)c.fillRect(rand()*l,rand()*2.6-1.3,.85,.85);
+   c.restore()
+  }
+  c.restore()
+ }
+ const blocked=Array.from(document.querySelectorAll('header,.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
+ const spots=[];
+ const positions=[];
+ if(w>860)positions.push([w*.79,84,38]);
+ for(let i=0;i<Math.ceil(h/300);i++){
+  for(let j=0;j<w/11;j++)positions.push([rand()*w,(i+rand())*300,(w<700?20:34)*(.16+.84*rand()**2)]);
+ }
+ for(const [x,y,r] of positions){
+  const pad=r*1.3+10;
+  if(y>h||x<r*.5||x>w-r*.5)continue;
+  if(blocked.some(b=>x>b.left-pad&&x<b.right+pad&&y>b.top+scrollY-pad&&y<b.bottom+scrollY+pad))continue;
+  if(spots.some(([X,Y,R])=>Math.hypot(X-x,Y-y)<r+R+(w<700?52:92)))continue;
+  spots.push([x,y,r]);seed=Math.floor(x*195+y*210)+1;star(x,y,r)
+ }
+ c.fillStyle='#ffedb9a1';for(let i=0;i<w*h/1700;i++){let r=rand()**4*1.5+.25;c.fillRect(rand()*w,rand()*h,r,r)}
 }
+let redraw;
+new ResizeObserver(()=>{cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight)}).observe($('main'));
+
 function model(id,large=false){
  const el=document.createElement('canvas'),ctx=el.getContext('2d'),s=2;
  el.width=220*s;el.height=540*s;
@@ -120,7 +162,7 @@ for(const id of order){
  m.el.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();m.a+=e.key==='ArrowRight'?.2:-.2;resume();draw(m)}};
  m.el.onlostpointercapture=resume;
  function expand(open){
-  options.hidden=!open;toggle.setAttribute('aria-expanded',open);
+  options.hidden=!open;cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight);toggle.setAttribute('aria-expanded',open);
   toggle.querySelector('span').textContent=open?'Свернуть':'Скачать';
   if(!open&&m.view)view(0)
  }
@@ -162,7 +204,7 @@ let last=0;
 function tick(t){
  requestAnimationFrame(tick);if(t-last<40)return;
  let dt=Math.min(65,t-last);last=t;
- if(t<2300)return;
+ 
  for(let m of models){
   if(m.view||m.hold||t<m.until)continue;
   const r=m.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;
