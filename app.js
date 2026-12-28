@@ -11,6 +11,8 @@ function storyTitle(el,text){
  const observer=new ResizeObserver(fit);observer.observe(el);observer.observe(row);
 }
 storyTitle(document.querySelector('h1'),document.querySelector('h1').textContent);
+const assemblyTitle=document.querySelector('footer summary');
+storyTitle(assemblyTitle,assemblyTitle.textContent);
 const $=s=>document.querySelector(s), names=['Малинка','Зимний олень','Звездопад','Лунная деревня','Изумрудная ночь'],order=[4,0,1,3,2], imgs=[], models=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paintNight(){
  const bg=$('#night'),w=document.documentElement.clientWidth,h=document.body.offsetHeight;
