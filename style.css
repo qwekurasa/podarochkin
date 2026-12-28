@@ -55,25 +55,70 @@ li,details p{text-align:left;margin:12px 0}
 .headline h1{margin:0 0 13px;font:500 clamp(23px,2.1vw,36px)/1.14 'Century Gothic',Futura,'Trebuchet MS',Arial,sans-serif;text-transform:uppercase;letter-spacing:.105em}
 .headline p{margin:0 auto 13px;font-size:clamp(12px,.95vw,15px);line-height:1.55;letter-spacing:.045em;text-transform:uppercase;max-width:35em;text-wrap:balance}
 .headline .contact{font-size:15px}
-.hero{position:relative;isolation:isolate;width:100%;aspect-ratio:1672/941;--overhang:6vw;margin-bottom:var(--overhang)}
-.hero picture,.hero picture img{display:block;width:100%;height:100%}
-.hero picture{
- --edge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 500' preserveAspectRatio='none'%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23soft)' d='M-50 24 Q50 8 130 25 T275 21 T422 25 Q505 5 580 25 T730 21 T880 25 T1050 20 V465 Q980 505 900 470 Q850 454 790 475 T660 471 Q560 497 455 480 T260 477 Q175 456 125 475 T-50 463Z'/%3E%3C/svg%3E");
- -webkit-mask:var(--edge) center/100% 100% no-repeat;mask:var(--edge) center/100% 100% no-repeat
+.hero{height:100svh;min-height:480px;position:relative;isolation:isolate;overflow:hidden}
+.theatre{position:absolute;inset:0;clip-path:url(#shore);background:radial-gradient(ellipse at 48% 86%,#253451,#151c2d 52%,#100e16);pointer-events:none}
+.theatre:after{content:"";position:absolute;inset:0;opacity:.19;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.48' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.headline{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);padding:0;width:min(36%,540px)}
+.headline h1{font-size:clamp(23px,2.6vw,48px)}
+.headline p{font-size:clamp(11px,.91vw,16px);max-width:31em}
+.theatre img{display:block;width:100%}
+.strings i,.luna{position:absolute;top:0;transform-origin:50% 0;animation:swing 9s ease-in-out infinite alternate}
+.strings i{left:var(--x);height:var(--y);width:calc(var(--w)*1vmin);opacity:.83}
+.strings i:before,.luna:before{content:"";position:absolute;left:50%;width:1px;top:0;bottom:0;background:#b8a48c59}
+.strings svg{position:absolute;bottom:0;transform:translateY(50%);filter:drop-shadow(0 0 5px #edbd7655)}
+.luna{right:13%;width:min(24vw,33svh);padding-top:4svh;animation-duration:6s;animation-delay:-3s}
+.luna:before{bottom:94%}
+.luna img{filter:saturate(.75) drop-shadow(0 0 28px #d2974722)}
+.theatre .cloud{position:absolute;opacity:.8;animation:drift 18s ease-in-out infinite alternate}
+.theatre .west{width:24%;left:-5%;top:32%}
+.theatre .east{width:16%;right:-2%;top:39%;scale:-1 1;animation-delay:-13s}
+.theatre .town{position:absolute;right:-1%;bottom:10%;width:min(36vw,57svh);clip-path:polygon(0 75%,10% 64%,10% 0,100% 0,100% 100%,0 100%);filter:brightness(.85)}
+.boat{position:absolute;bottom:10%;width:min(29vw,53svh);left:6%;animation:sail 12s ease-in-out infinite alternate}
+.boat img{transform-origin:50% 88%;animation:bob 6s ease-in-out infinite}
+.sea{position:absolute;left:-9%;width:118%;height:17%;background:center top/100% 100% no-repeat;animation:tide 6s ease-in-out infinite alternate}
+.sea:after{content:"";position:absolute;inset:98% 0 -95%;background:#21242e}
+.far{bottom:8%;background-image:url(art/sea0.webp);filter:brightness(.7)}
+.mid{bottom:3%;background-image:url(art/sea1.webp);animation-direction:alternate-reverse;animation-delay:-2s}
+.near{bottom:-2%;background-image:url(art/sea2.webp);animation-duration:8s;filter:brightness(.8)}
+@keyframes swing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes drift{from{transform:translate(-16%,-5%)}to{transform:translate(15%,6%)}}
+@keyframes sail{from{transform:translateX(-8%)}to{transform:translateX(6%)}}
+@keyframes bob{0%,100%{transform:translateY(2%) rotate(-3deg)}50%{transform:translateY(-2%) rotate(3deg)}}
+@keyframes tide{from{transform:translate(-4%,4%)}to{transform:translate(4%,-4%)}}
+@media(max-aspect-ratio:6/5){
+ .headline{width:64%;top:43%}.headline h1{font-size:clamp(22px,5vw,36px)}
+ .luna{width:min(35vw,25svh);right:12%}
+ .strings i:nth-child(9),.strings i:nth-child(7){display:none}
+ .theatre .west{top:22%;width:34%}.theatre .east{top:32%;width:26%}
+ .boat{width:min(49vw,39svh);left:4%;bottom:9%}
+ .theatre .town{width:min(54vw,43svh);bottom:9%}
+ .sea{width:180%;left:-40%;height:13%}.far{bottom:6%}.mid{bottom:2%}
 }
-.presents{position:absolute;inset:auto 0 0;transform:translateY(36%);pointer-events:none}
-.presents img{display:block;width:48%;margin:auto;filter:drop-shadow(0 6px 6px #030e2199)}
-.flight{position:absolute;width:14%;pointer-events:none;z-index:1;animation:glide 9s ease-in-out infinite;will-change:transform;filter:contrast(1.16) saturate(1.23) drop-shadow(0 2px 2px #29120e96)}
-.flight img{display:block;width:100%;animation:float 5.3s ease-in-out infinite}
-.star{left:16%;top:20%}.star img{scale:-1 1}
-.gift{right:14%;top:23%;animation-duration:11s;animation-delay:-4s;animation-direction:reverse}
-.gift img{animation-duration:6.7s;animation-delay:-2.1s}
-@keyframes glide{0%,100%{transform:translate(-17%,8%) rotate(-5deg)}50%{transform:translate(15%,-12%) rotate(5deg)}}
-@keyframes float{0%,100%{transform:translateY(-5%)}50%{transform:translateY(6%)}}
-@media(max-aspect-ratio:9/10){
- .hero{aspect-ratio:862/1825;--overhang:10vw}
- .flight{width:26%}.star{top:12%;left:10%}.gift{top:15%;right:10%}
- .presents img{width:98%}.presents{transform:translateY(30%)}
- .headline{padding-bottom:4px}.headline p{font-size:clamp(11px,2.85vw,14px)}
+@media(max-width:600px) and (orientation:portrait){
+ .headline{width:89%;top:42%}.headline p{max-width:28em}
+ .luna{width:min(44vw,24svh)}.strings i{width:calc(var(--w)*1.5vmin)}
+ .theatre .east{top:54%}.theatre .west{top:23%;width:38%}
+ .boat{width:56%;left:2%}.theatre .town{width:55%}
 }
-@media(prefers-reduced-motion:reduce){.flight,.flight img{animation:none}}
+@media(max-height:600px) and (orientation:landscape){
+ .hero{min-height:360px}.headline{width:38%}.headline h1{font-size:19px;margin-bottom:6px}.headline p{font-size:10px;line-height:1.35;margin-bottom:5px}.headline .contact{font-size:12px}
+ .strings i:nth-child(5){display:none}
+}
+@media(prefers-reduced-motion:reduce){.theatre *{animation:none!important}}
+.luna:before{bottom:auto;height:5svh}
+.strings i:nth-child(13){left:29%}
+.strings i:nth-child(14){left:70%;height:57%}
+.theatre:before{content:"";position:absolute;inset:0;background:radial-gradient(1.6px 1.6px at 18% 36%,#ffe4b2aa,transparent),radial-gradient(1.2px 1.2px at 79% 71%,#ffe8c099,transparent),radial-gradient(1px 1px at 46% 13%,#fff8,transparent);background-size:27vmin 37vmin,39vmin 29vmin,23vmin 31vmin}
+@media(max-aspect-ratio:6/5){
+ .strings i:nth-child(n+12){display:none}
+ .theatre .east{top:52%}
+ .theatre .west{top:18%}
+ .luna{width:min(39vw,21svh);padding-top:3svh}
+ .strings i:nth-child(5){height:24%}
+ .sea{width:205%;left:-52%}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .headline{top:41%}.headline h1{margin-bottom:8px}.headline p{margin-bottom:7px;line-height:1.4}
+ .theatre .west{top:15%}.theatre .east{top:53%}
+ .boat{width:min(54vw,34svh)}
+}
