@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s), names=['Малинка','Зимний олень','Звездопад','Лунная деревня','Изумрудная ночь'],order=[4,0,1,3,2], imgs=[], models=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paintNight(){
- const bg=$('#night'),w=document.documentElement.clientWidth,h=$('main').offsetHeight;
+ const bg=$('#night'),w=document.documentElement.clientWidth,h=document.body.offsetHeight;
  let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647);
- const d=Math.min(1.5,devicePixelRatio),c=bg.getContext('2d');
+ const d=Math.min(1.5,devicePixelRatio,7800/h,Math.sqrt(14000000/(w*h))),c=bg.getContext('2d');
  bg.style.height=h+'px';bg.width=w*d;bg.height=h*d;c.scale(d,d);
  const tile=document.createElement('canvas');tile.width=tile.height=360;
  const a=tile.getContext('2d'),im=a.createImageData(360,360);
@@ -30,7 +30,7 @@ function paintNight(){
   c.restore()
  }
  const origin=bg.getBoundingClientRect().top;
- const blocked=Array.from(document.querySelectorAll('.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
+ const blocked=Array.from(document.querySelectorAll('.headline,.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
  const spots=[];
  const positions=[];
  if(w>860)positions.push([w*.79,84,38]);
@@ -47,7 +47,7 @@ function paintNight(){
  c.fillStyle='#ffedb9a1';for(let i=0;i<w*h/1700;i++){let r=rand()**4*1.5+.25;c.fillRect(rand()*w,rand()*h,r,r)}
 }
 let redraw;
-new ResizeObserver(()=>{cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight)}).observe($('main'));
+new ResizeObserver(()=>{cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight)}).observe(document.body);
 
 function model(id,large=false){
  const el=document.createElement('canvas'),ctx=el.getContext('2d'),s=2;
