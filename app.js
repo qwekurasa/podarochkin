@@ -29,6 +29,7 @@ function paintNight(){
   }
   c.restore()
  }
+ const origin=bg.getBoundingClientRect().top;
  const blocked=Array.from(document.querySelectorAll('header,.stage>*,h2,.choose,.options:not([hidden]),details')).map(el=>el.getBoundingClientRect());
  const spots=[];
  const positions=[];
@@ -39,7 +40,7 @@ function paintNight(){
  for(const [x,y,r] of positions){
   const pad=r*1.3+10;
   if(y>h||x<r*.5||x>w-r*.5)continue;
-  if(blocked.some(b=>x>b.left-pad&&x<b.right+pad&&y>b.top+scrollY-pad&&y<b.bottom+scrollY+pad))continue;
+  if(blocked.some(b=>x>b.left-pad&&x<b.right+pad&&y>b.top-origin-pad&&y<b.bottom-origin+pad))continue;
   if(spots.some(([X,Y,R])=>Math.hypot(X-x,Y-y)<r+R+(w<700?52:92)))continue;
   spots.push([x,y,r]);seed=Math.floor(x*195+y*210)+1;star(x,y,r)
  }
