@@ -120,3 +120,37 @@ li,details p{text-align:left;margin:12px 0}
  .theatre .west{top:15%}.theatre .east{top:53%}
  .boat{width:min(54vw,34svh)}
 }
+
+@font-face{font-family:Oranienbaum;src:url(art/Oranienbaum-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Neucha;src:url(art/Neucha.ttf) format('truetype');font-display:swap}
+.headline h1,.frame h2{font-family:Oranienbaum,Georgia,serif;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.04;width:100%;display:flex;justify-content:center;align-items:baseline;white-space:pre}
+.letters{display:block;flex:none;transform:scaleX(var(--narrow,.76));letter-spacing:.015em}
+.letters span{display:inline-block;text-transform:uppercase;font-size:.78em}
+.letters span:nth-child(3n){font-size:.88em;transform:translateY(.035em)}
+.letters span:nth-child(4n+2){transform:translateY(-.075em);font-size:.74em}
+.letters span:nth-child(5n){text-transform:none;font-size:1.08em}
+.letters span.initial{font-size:1.12em;transform:translateY(.03em)}
+.headline h1{font-size:clamp(38px,min(5.9vw,10svh),94px);margin-bottom:12px}
+.headline p{font:400 clamp(17px,1.35vw,23px)/1.23 Neucha,sans-serif;letter-spacing:.02em;text-transform:none;max-width:22em;text-wrap:balance;margin-bottom:14px}
+.frame h2{font-size:clamp(24px,2.1vw,36px);line-height:1.25}
+@media(max-width:1024px){.frame h2{font-size:clamp(20px,5.6vw,32px)}}
+@media(max-aspect-ratio:6/5){
+ .headline h1{font-size:min(10vw,8svh)}
+ .headline p{font-size:clamp(16px,2.8vw,22px)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .headline{top:43%;width:90%}
+ .headline h1{font-size:min(14vw,8.5svh);margin-bottom:9px}
+ .headline p{max-width:19em;font-size:clamp(16px,4.6vw,20px);margin-bottom:10px}
+ .theatre .east{top:56%}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .headline{top:42%}.headline h1{margin-bottom:5px;font-size:7svh}
+ .headline p{font-size:15px;line-height:1.14;margin-bottom:6px;max-width:20em}
+ .headline .contact{font-size:13px}.strings i:nth-child(2){height:21%}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .headline h1{font-size:min(6vw,10svh);margin-bottom:5px}
+ .headline p{font-size:clamp(13px,1.8vw,16px);line-height:1.13;margin-bottom:6px}
+ .strings i:nth-child(7){height:17%}
+}

@@ -1,3 +1,16 @@
+function storyTitle(el,text){
+ const row=document.createElement('span');row.className='letters';
+ el.setAttribute('aria-label',text);row.setAttribute('aria-hidden','true');
+ Array.from(text).forEach((ch,i)=>{
+  const glyph=document.createElement('span');glyph.textContent=ch;
+  if(!i||text[i-1]===' ')glyph.className='initial';
+  row.append(glyph)
+ });
+ el.replaceChildren(row);
+ const fit=()=>row.style.setProperty('--narrow',Math.min(.76,el.clientWidth*.96/Math.max(1,row.offsetWidth)));
+ const observer=new ResizeObserver(fit);observer.observe(el);observer.observe(row);
+}
+storyTitle(document.querySelector('h1'),document.querySelector('h1').textContent);
 const $=s=>document.querySelector(s), names=['Малинка','Зимний олень','Звездопад','Лунная деревня','Изумрудная ночь'],order=[4,0,1,3,2], imgs=[], models=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paintNight(){
  const bg=$('#night'),w=document.documentElement.clientWidth,h=document.body.offsetHeight;
@@ -154,7 +167,7 @@ for(const id of order){
  const im=imgs[id]=new Image(),m=model(id,true),card=document.createElement('article');
  models.push(m);card.className='card';card.append($('#template').content.cloneNode(true));
  const local=sel=>card.querySelector(sel),stage=local('.stage'),views=local('.views'),sizes=local('.sizes'),files=local('.files');
- local('h2').textContent=names[id];card.setAttribute('aria-label',names[id]);
+ storyTitle(local('h2'),names[id]);card.setAttribute('aria-label',names[id]);
  m.el.tabIndex=0;m.el.setAttribute('aria-label',names[id]+'. Вращение мышью, пальцем или стрелками влево и вправо');
  const toggle=local('.choose'),options=local('.options');
  options.id='formats-'+id;toggle.setAttribute('aria-controls',options.id);
