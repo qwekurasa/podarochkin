@@ -163,7 +163,7 @@ for(const id of order){
  m.el.onlostpointercapture=resume;
  function expand(open){
   options.hidden=!open;cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight);toggle.setAttribute('aria-expanded',open);
-  toggle.querySelector('span').textContent=open?'Свернуть':'Скачать';
+  toggle.querySelector('span').textContent=open?'Свернуть':'Выбрать';
   if(!open&&m.view)view(0)
  }
  toggle.onclick=()=>{
@@ -172,11 +172,11 @@ for(const id of order){
   expand(opening);
   if(opening)card.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'})
  };
- card.onkeydown=e=>{if(e.key==='Escape'&&!options.hidden){expand(false);toggle.focus()}};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!options.hidden){expand(false);toggle.focus()}});
  im.onload=()=>{draw(m);if(m.view===1)view(1)};im.src='art/'+id+'.webp';
  function view(n){
   m.view=n;active(views,n);stage.replaceChildren();stage.className='stage';
-  if(!n){stage.append(m.el);draw(m);return}
+  if(!n){stage.append(m.el);draw(m);cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight);return}
   let img=new Image();img.src=im.src;img.alt=names[id]+' — развёртка';
   if(n===1&&im.naturalWidth){
    img=document.createElement('canvas');img.width=524;img.height=716;
@@ -184,18 +184,23 @@ for(const id of order){
   }
   img.tabIndex=0;img.setAttribute('aria-label','Увеличить или уменьшить изображение');img.className='flat';img.onclick=()=>stage.classList.toggle('zoom');
   img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
-  stage.append(img)
+  stage.append(img);cancelAnimationFrame(redraw);redraw=requestAnimationFrame(paintNight)
  }
+ const download=local('.load'),formats=['PDF','SVG','PSD','PNG','JPG'];
+ let format=0,paper='A4';
+ function selectFile(index){
+  format=index;active(files,index);
+  download.setAttribute('aria-label','Загрузить '+names[id]+' '+paper+' '+formats[index]);
+ }
+ for(const [index,ext] of formats.entries()){
+  const button=document.createElement('button');button.textContent=ext;
+  button.onclick=()=>selectFile(index);files.append(button)
+ }
+ download.onclick=()=>{const ext=formats[format].toLowerCase();saveFile(download,id+'-'+paper+'.'+ext,names[id]+'-'+paper+'.'+ext)};
  function size(n){
-  active(sizes,n);let paper=n?'A3':'A4';
+  active(sizes,n);paper=n?'A3':'A4';
   local('.info').textContent=(n?'65,6 × 65,6 × 179,8':'46,4 × 46,4 × 127,1')+' мм без хвостиков';
-  files.replaceChildren();
-  for(let ext of ['PDF','SVG','PSD','PNG','JPG']){
-   let a=document.createElement('button');a.textContent=ext;
-   const source=id+'-'+paper+'.'+ext.toLowerCase();
-   a.onclick=()=>saveFile(a,source);a.download=names[id]+'-'+paper+'.'+ext.toLowerCase();
-   a.setAttribute('aria-label','Скачать '+names[id]+' '+paper+' '+ext);files.append(a)
-  }
+  selectFile(format)
  }
  for(let [group,fn] of [[views,view],[sizes,size]])Array.from(group.children).forEach((b,i)=>b.onclick=()=>fn(i));
  view(0);size(0);$('#shelf').append(card)
@@ -213,9 +218,9 @@ function tick(t){
 requestAnimationFrame(tick);
 
 const parts={"0-A3.jpg": 3, "0-A3.pdf": 3, "0-A3.png": 3, "0-A3.psd": 4, "0-A3.svg": 3, "0-A4.jpg": 2, "0-A4.pdf": 3, "0-A4.png": 2, "0-A4.psd": 2, "0-A4.svg": 2, "1-A3.jpg": 3, "1-A3.pdf": 2, "1-A3.png": 6, "1-A3.psd": 7, "1-A3.svg": 6, "1-A4.jpg": 2, "1-A4.pdf": 2, "1-A4.png": 2, "1-A4.psd": 3, "1-A4.svg": 2, "2-A3.jpg": 1, "2-A3.pdf": 1, "2-A3.png": 1, "2-A3.psd": 1, "2-A3.svg": 1, "2-A4.jpg": 1, "2-A4.pdf": 1, "2-A4.png": 1, "2-A4.psd": 1, "2-A4.svg": 1, "3-A3.jpg": 3, "3-A3.pdf": 2, "3-A3.png": 5, "3-A3.psd": 6, "3-A3.svg": 5, "3-A4.jpg": 2, "3-A4.pdf": 2, "3-A4.png": 2, "3-A4.psd": 3, "3-A4.svg": 2, "4-A3.jpg": 1, "4-A3.pdf": 1, "4-A3.png": 1, "4-A3.psd": 1, "4-A3.svg": 1, "4-A4.jpg": 1, "4-A4.pdf": 1, "4-A4.png": 1, "4-A4.psd": 1, "4-A4.svg": 1};
-async function saveFile(btn,name){
+async function saveFile(btn,name,filename){
  if(btn.disabled)return;
- const title=btn.textContent;btn.disabled=true;btn.textContent='…';
+ const label=btn.querySelector('span'),title=label.textContent;btn.disabled=true;label.textContent='Загрузка…';
  try{
   const chunks=await Promise.all(Array.from({length:parts[name]},async(_,i)=>{
     const res=await fetch('data/'+name+'.'+i+'.bin');
@@ -224,8 +229,8 @@ async function saveFile(btn,name){
   }));
   const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('deflate'));
   const file=await new Response(stream).blob(),a=document.createElement('a');
-  a.download=btn.download;a.href=URL.createObjectURL(file);document.body.appendChild(a);a.click();a.remove();
+  a.download=filename;a.href=URL.createObjectURL(file);document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }catch{alert('Не удалось скачать файл. Проверьте подключение и повторите попытку в современной версии браузера.')}
- finally{btn.disabled=false;btn.textContent=title}
+ finally{btn.disabled=false;label.textContent=title}
 }
